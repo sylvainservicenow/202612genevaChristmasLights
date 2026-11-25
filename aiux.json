@@ -1,0 +1,14 @@
+{
+  "name": "Geneve Noel 360",
+  "projectId": "x_snc_geneva_noel_geneva_noel_360",
+  "basename": "geneva-noel-360",
+  "srcDir": "src/lux",
+  "landing": "/home",
+  "createAnalyticsApp": true,
+  "development": {
+    "token": ""
+  },
+  "build": {
+    "exclude": ["**/*.test.js", "**/test/**"]
+  }
+}

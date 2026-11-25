@@ -1,0 +1,40 @@
+# Genève Noël 360 – Home Assistant side of the Jet d'Eau lighting command.
+#
+# STATUS: EXAMPLE, NOT VERIFIED against your Home Assistant. The existing office-strip webhook
+# automation was not readable from this project, and its documented contract only knows colour
+# NAMES (green, yellow, orange, red) plus {"state":"off"}. To get arbitrary colours and brightness
+# on the strip, the automation behind the webhook must also read `rgb_color` and `brightness_pct`.
+#
+# What ServiceNow sends (POST JSON to the webhook, from GenevaLighting.execute):
+#   {"state":"on","color":"red|orange|yellow|green|custom","rgb_color":[255,32,56],
+#    "hex":"#FF2038","brightness_pct":80,"flash":false,
+#    "source":"geneva-noel-360","installation":"GN-001","command_id":"<guid>"}
+#   {"state":"off","source":"geneva-noel-360","installation":"GN-001","command_id":"<guid>"}
+#
+# Replace the entity id and the webhook id. Keep the webhook id secret: it belongs in the
+# ServiceNow Connection & Credential record (API Key field), never in source control.
+
+automation:
+  - alias: "ServiceNow demo light (Geneve Noel 360)"
+    id: servicenow_demo_light_geneve_noel_360
+    mode: restart
+    trigger:
+      - platform: webhook
+        webhook_id: !secret demo_light_webhook_id
+        allowed_methods: [POST]
+        local_only: false
+    action:
+      - choose:
+          - conditions: "{{ trigger.json.state == 'off' }}"
+            sequence:
+              - service: light.turn_off
+                target: {entity_id: light.office_led_strip}
+          - conditions: "{{ trigger.json.rgb_color is defined and trigger.json.brightness_pct is defined }}"
+            sequence:
+              - service: light.turn_on
+                target: {entity_id: light.office_led_strip}
+                data:
+                  rgb_color: "{{ trigger.json.rgb_color }}"
+                  brightness_pct: "{{ trigger.json.brightness_pct | int }}"
+                  transition: 0.6
+        # Fallback: older payloads that carry only a colour name keep working through your existing mapping.

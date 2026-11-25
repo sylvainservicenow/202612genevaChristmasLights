@@ -1,0 +1,15 @@
+{
+  "scope": "x_snc_geneva_noel",
+  "scopeId": "c7b40ca5535749d99381fda95c9361f9",
+  "name": "Geneve Noel 360",
+  "metadataDir": "src/plugin-xmls",
+  "appOutputDir": "dist-metadata/app",
+  "packageSourceCodeOnInstance": true,
+  "staticContent": {
+    "assets": {
+      "./public/**": {
+        "publicPath": "[$config.aiux.basename]/public"
+      }
+    }
+  }
+}
